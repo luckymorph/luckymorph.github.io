@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuckyMorph – Discord</title>
+<meta name="description" content="Join the LuckyMorph Discord server to download LuckyMorph, get the latest updates and ask for help.">
+<meta name="keywords" content="LuckyMorph, Lucky Morph, LuckyMorph Discord, LuckyMorph download">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="t0egFBVtloZoDD1QKv-3rUvkzmPaJ-WDs7cQvlKRDLs">
+<meta name="theme-color" content="#0b0a08">
+<link rel="canonical" href="https://luckymorph.github.io/">
+
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LuckyMorph">
+<meta property="og:title" content="LuckyMorph">
+<meta property="og:description" content="Join the LuckyMorph Discord.">
+<meta property="og:url" content="https://luckymorph.github.io/">
+<meta property="og:image" content="https://luckymorph.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<script>if (window.WebGLRenderingContext && "noModule" in HTMLScriptElement.prototype) document.documentElement.classList.add("gl");</script>
+<!-- estrella 3D: three va empaquetado dentro de star.js (src/ + tools); la textura se pide ya en paralelo -->
+<script type="module" src="star.js?v=cc902a63" onerror="document.documentElement.classList.remove('gl')"></script>
+<link rel="preload" as="image" href="star-tex.webp?v=96adcc06" type="image/webp" crossorigin>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://luckymorph.github.io/#website",
+      "name": "LuckyMorph",
+      "alternateName": ["Lucky Morph", "LuckyMorph Discord"],
+      "url": "https://luckymorph.github.io/"
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://luckymorph.github.io/#org",
+      "name": "LuckyMorph",
+      "url": "https://luckymorph.github.io/",
+      "logo": "https://luckymorph.github.io/icon.png",
+      "sameAs": ["https://discord.gg/K2Uq5eT9rJ"]
+    }
+  ]
+}
+</script>
+
+<style>
+  :root {
+    --bg: #0b0a08;
+    --text: #f6eed6;
+    --muted: #a99a72;
+    --faint: #6f6550;
+    --gold: #e5c04a;
+    --blurple: #5865f2;
+    --blurple-hi: #6b77f5;
+    --online: #3ba55d;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* cielo: tres capas de estrellas que pinta el script; dos parpadean desfasadas */
+  .sky { position: fixed; inset: 0; pointer-events: none; }
+  .sky i {
+    position: fixed; inset: 0; pointer-events: none;
+    background-repeat: no-repeat;
+    will-change: opacity;
+  }
+  .sky i:nth-child(2) { animation: twinkle 4.5s ease-in-out infinite alternate; }
+  .sky i:nth-child(3) { animation: twinkle 7s ease-in-out -3.5s infinite alternate; }
+  @keyframes twinkle { from { opacity: .2; } to { opacity: 1; } }
+
+  /* todo entra a la vez que la estrella (o a los 1,2 s como mucho, para no esconder la invitación) */
+  main {
+    transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1);
+  }
+  .gl main { opacity: 0; transform: translateY(10px); }
+  .gl.show main { opacity: 1; transform: none; }
+
+  main {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+    padding: 32px 24px;
+    width: 100%; max-width: 420px;
+  }
+
+  /* estrella: el PNG hasta que la 3D (star.js) pinta su primer fotograma; si no hay WebGL se queda el PNG */
+  .hero {
+    position: relative;
+    width: 200px; height: 200px;
+    display: grid; place-items: center;
+  }
+  .glow {
+    position: absolute; left: 50%; top: 50%;
+    width: 320px; height: 320px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(229, 180, 60, .2) 0%, rgba(229, 180, 60, .07) 38%, transparent 68%);
+    pointer-events: none;
+  }
+  .star-img {
+    position: relative;
+    width: 148px; height: 148px;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .6));
+    user-select: none;
+    transition: opacity .5s;
+  }
+  .star-img.off, .gl .star-img { opacity: 0; }
+  .star-gl {
+    position: absolute; left: 50%; top: 50%;
+    width: 300px; height: 300px;
+    transform: translate(-50%, -50%);
+    opacity: 0; transition: opacity .6s;
+    cursor: grab;
+    touch-action: none;
+  }
+  .star-gl.on { opacity: 1; }
+  .star-gl.grabbing { cursor: grabbing; }
+
+  h1 {
+    margin-top: 22px;
+    font-size: clamp(38px, 9vw, 52px);
+    font-weight: 800;
+    letter-spacing: -.025em;
+    line-height: 1.15;
+    padding-bottom: .1em;
+    background: linear-gradient(180deg, #fffaf0 0%, #f0dfae 100%);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+
+  .counts {
+    margin-top: 12px;
+    min-height: 20px;
+    display: flex; gap: 16px; justify-content: center;
+    font-size: 14px; color: var(--muted);
+    opacity: 0; transition: opacity .4s;
+  }
+  .counts.ready { opacity: 1; }
+  .counts span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .dot.on { background: var(--online); box-shadow: 0 0 6px rgba(59, 165, 93, .7); }
+
+  .join {
+    margin-top: 26px;
+    width: 100%;
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    height: 54px;
+    padding: 0 28px;
+    border-radius: 12px;
+    background: var(--blurple);
+    color: #fff;
+    font-size: 17px; font-weight: 650;
+    text-decoration: none;
+    box-shadow: 0 6px 24px rgba(88, 101, 242, .35), inset 0 1px 0 rgba(255, 255, 255, .15);
+    transition: transform .15s, background .15s, box-shadow .15s;
+  }
+  .join:hover { background: var(--blurple-hi); transform: translateY(-1px); box-shadow: 0 10px 30px rgba(88, 101, 242, .45), inset 0 1px 0 rgba(255, 255, 255, .15); }
+  .join:active { transform: translateY(0); }
+  .join:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .join svg { width: 24px; height: 24px; flex: none; }
+
+  .link {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--faint);
+    text-decoration: none;
+  }
+  .link:hover { color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sky i { animation: none; }
+    .gl main { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main>
+  <div class="hero">
+    <div class="glow"></div>
+    <img class="star-img" src="icon.png" width="148" height="148" alt="LuckyMorph" fetchpriority="low">
+    <canvas class="star-gl" aria-hidden="true"></canvas>
+  </div>
+  <h1>LuckyMorph</h1>
+
+  <div class="counts" id="counts" aria-live="polite">
+    <span><i class="dot on"></i><b id="online"></b></span>
+    <span><i class="dot"></i><b id="members"></b></span>
+  </div>
+
+  <a class="join" href="https://discord.gg/K2Uq5eT9rJ">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+    <span data-t="join">Join the Discord</span>
+  </a>
+  <a class="link" href="https://discord.gg/K2Uq5eT9rJ">discord.gg/K2Uq5eT9rJ</a>
+</main>
+
+<script>
+  // cielo: posiciones fijas (semilla) para que no cambie en cada visita
+  (function () {
+    var seed = 20261207;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    document.querySelectorAll(".sky i").forEach(function (el, layer) {
+      var g = [];
+      for (var k = 0; k < 60; k++) {
+        var x = (rnd() * 100).toFixed(2), y = (rnd() * 100).toFixed(2);
+        var r = (0.7 + rnd() * rnd() * 1.5).toFixed(2);
+        var a = (0.35 + rnd() * 0.6).toFixed(2);
+        var c = rnd() < 0.3 ? "255,226,150" : "255,255,255";
+        g.push("radial-gradient(" + r + "px " + r + "px at " + x + "% " + y + "%, rgba(" + c + "," + a + ") 45%, transparent 100%)");
+      }
+      el.style.backgroundImage = g.join(",");
+    });
+  })();
+
+  setTimeout(function () { document.documentElement.classList.add("show"); }, 1200);
+
+  // si la estrella 3D no ha arrancado en 8 s (CDN bloqueado o muy lento), se enseña el PNG
+  setTimeout(function () {
+    if (!document.documentElement.dataset.star) document.documentElement.classList.remove("gl");
+  }, 8000);
+
+  (function () {
+    var INVITE = "K2Uq5eT9rJ";
+    var T = {
+      en: { join: "Join the Discord", online: "{n} online", members: "{n} members" },
+      es: { join: "Únete al Discord", online: "{n} conectados", members: "{n} miembros" },
+      zh: { join: "加入 Discord", online: "{n} 人在线", members: "{n} 名成员" }
+    };
+    var lang = "en";
+    var langs = navigator.languages || [navigator.language || "en"];
+    for (var i = 0; i < langs.length; i++) {
+      var l = String(langs[i]).slice(0, 2).toLowerCase();
+      if (T[l]) { lang = l; break; }
+    }
+    var t = T[lang];
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t[el.dataset.t]; });
+
+    // miembros y conectados, en vivo desde la API pública de invitaciones (si falla, la línea no sale)
+    var fmt = new Intl.NumberFormat(document.documentElement.lang);
+    fetch("https://discord.com/api/v10/invites/" + INVITE + "?with_counts=true")
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (d) {
+        if (!d.approximate_member_count) return;
+        document.getElementById("online").textContent = t.online.replace("{n}", fmt.format(d.approximate_presence_count));
+        document.getElementById("members").textContent = t.members.replace("{n}", fmt.format(d.approximate_member_count));
+        document.getElementById("counts").classList.add("ready");
+      })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>
