@@ -26,8 +26,20 @@
 <meta name="twitter:card" content="summary_large_image">
 
 <script>if (window.WebGLRenderingContext && "noModule" in HTMLScriptElement.prototype) document.documentElement.classList.add("gl");</script>
+<!-- Navidad: del 1 de diciembre al 6 de enero se pone sola (?xmas=1 la fuerza y ?xmas=0 la quita). El gorro va en star.js -->
+<script>
+  (function (root) {
+    var d = new Date(), m = d.getMonth(), q = /[?&]xmas=([01])/.exec(location.search);
+    if (q ? q[1] === "0" : !(m === 11 || (m === 0 && d.getDate() <= 6))) return;
+    root.classList.add("xmas");
+    document.querySelectorAll('link[rel="icon"]').forEach(function (l) { l.type = "image/png"; l.href = "icon-xmas.png"; });
+    var s = document.createElement("script");
+    s.type = "module"; s.src = "winter.js?v=28ae6ae6";
+    document.head.appendChild(s);
+  })(document.documentElement);
+</script>
 <!-- estrella 3D: three va empaquetado dentro de star.js (src/ + tools); la textura se pide ya en paralelo -->
-<script type="module" src="star.js?v=cc902a63" onerror="document.documentElement.classList.remove('gl')"></script>
+<script type="module" src="star.js?v=31fce450" onerror="document.documentElement.classList.remove('gl')"></script>
 <link rel="preload" as="image" href="star-tex.webp?v=96adcc06" type="image/webp" crossorigin>
 
 <script type="application/ld+json">
@@ -144,7 +156,7 @@
     letter-spacing: -.025em;
     line-height: 1.15;
     padding-bottom: .1em;
-    background: linear-gradient(180deg, #fffaf0 0%, #f0dfae 100%);
+    background: linear-gradient(180deg, #fcfaf4 0%, #ede7d9 100%);
     -webkit-background-clip: text; background-clip: text;
     color: transparent;
   }
@@ -187,6 +199,19 @@
     text-decoration: none;
   }
   .link:hover { color: var(--muted); }
+
+  /* Navidad (src/winter.js): guirnalda y copos por delante, suelo nevado y copos por detrás, y nieve cuajada en título y botón */
+  .winter { position: fixed; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease .2s; }
+  .winter + .winter { top: auto; bottom: 0; }
+  main ~ .winter { top: 0; bottom: auto; }
+  .snowing.show .winter, .snowing:not(.gl) .winter { opacity: 1; }
+  .xmas h1, .xmas .join { position: relative; }
+  .pile { position: absolute; pointer-events: none; opacity: 0; transition: opacity .6s; }
+  .snowing .pile { opacity: 1; }
+  .on-bulb, .on-bulb * { cursor: pointer; }
+  /* sitio para el gorro por encima de la estrella */
+  .xmas .star-gl { height: 340px; top: calc(50% - 20px); }
+  .xmas:not(.gl) .star-img { content: url(star-xmas.webp); width: 300px; height: 340px; position: absolute; left: 50%; top: calc(50% - 20px); transform: translate(-50%, -50%); }
 
   @media (prefers-reduced-motion: reduce) {
     .sky i { animation: none; }

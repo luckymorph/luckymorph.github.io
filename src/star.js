@@ -1,15 +1,18 @@
 // Estrella 3D sacada del icono: el contorno y la textura son los del PNG (tools/estrella.py),
 // abombada por delante y por detrás, con los ojos en 3D para que parpadeen y miren al ratón.
 // Se arrastra para girarla (con inercia) y un clic la hace dar vueltas.
+// En Navidad (clase xmas en <html>, la pone index.html) lleva gorro (hat.js).
 // Si algo falla (sin WebGL), la página enseña el PNG. Se empaqueta con three en ../star.js (tools/build).
 import * as THREE from 'three';
 import { ICON, EYES, OUTLINE } from './star-data.js';
+import { createHat, BRIM } from './hat.js';
 
 const TAU = Math.PI * 2;
 const root = document.documentElement;
 const canvas = document.querySelector('.star-gl');
 const img = document.querySelector('.star-img');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const xmas = root.classList.contains('xmas');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 // ---------- forma ----------
@@ -95,8 +98,9 @@ async function init() {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
+  const FOV = 20;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 50);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
   camera.position.set(0, 0, 8.6);
 
   // De frente, la suma de luz propia (emissive), ambiente y la principal da el color del PNG tal cual;
@@ -128,14 +132,22 @@ async function init() {
   const turn = { value: 0 };
   bodyMat.onBeforeCompile = (sh) => {
     sh.uniforms.uTurn = turn;
+    sh.uniforms.uBrim = { value: BRIM.center };
+    sh.uniforms.uBrimUp = { value: BRIM.up };
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec2 uvIn;\nvarying vec2 vUvIn;\nvarying float vFacing;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFacing = abs(normal.z);\nvUvIn = uvIn;');
+      .replace('#include <common>', '#include <common>\nattribute vec2 uvIn;\nvarying vec2 vUvIn;\nvarying float vFacing;\nvarying vec3 vAt;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFacing = abs(normal.z);\nvUvIn = uvIn;\nvAt = position;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec2 vUvIn;
         varying float vFacing;
         uniform float uTurn;
+        varying vec3 vAt;
+        uniform vec3 uBrim, uBrimUp;
+        // la sombra del gorro sobre la estrella
+        float hatShade() {
+          return ${xmas ? 'mix(1.0, 0.42, smoothstep(-0.27, -0.07, dot(vAt - uBrim, uBrimUp)))' : '1.0'};
+        }
         vec4 starTex(sampler2D m, vec2 uv) {
           vec4 edge = texture(m, uv, clamp(log2(1.0 / max(vFacing, 0.02)) * 1.6, 0.0, 6.0));
           vec4 body = texture(m, vUvIn, 3.5);
@@ -143,12 +155,16 @@ async function init() {
         }`)
       .replace('#include <map_fragment>', `#ifdef USE_MAP
         diffuseColor *= starTex(map, vMapUv);
+        diffuseColor.rgb *= hatShade();
       #endif`)
       .replace('#include <emissivemap_fragment>', `#ifdef USE_EMISSIVEMAP
-        totalEmissiveRadiance *= starTex(emissiveMap, vEmissiveMapUv).rgb;
+        totalEmissiveRadiance *= starTex(emissiveMap, vEmissiveMapUv).rgb * hatShade();
       #endif`);
   };
   spinner.add(new THREE.Mesh(starGeometry(), bodyMat));
+
+  const hat = xmas ? createHat(reduce) : null;
+  if (hat) spinner.add(hat.group);
 
   // ojos: los óvalos del icono (posición, tamaño y giro), negros y brillantes, apoyados en la superficie
   const eyeGeo = new THREE.SphereGeometry(1, 40, 28);
@@ -168,12 +184,17 @@ async function init() {
     m.scale.set(E.rx * 1.15, E.ry * 1.06 * open, 0.05);   // el umbral de oscuro deja fuera el borde gris del ojo
   }
 
+  let up = 0;
   function fit() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    // con gorro el lienzo es más alto por arriba (CSS): la estrella sigue igual, centrada en el cuadrado de abajo
+    up = h - w;
+    const full = w + up * 2;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * full / w));
+    camera.aspect = w / full;
+    camera.setViewOffset(w, full, 0, 0, w, h);
   }
   new ResizeObserver(fit).observe(canvas);
   fit();
@@ -187,7 +208,7 @@ async function init() {
     if (e.pointerType === 'touch') return;
     const r = canvas.getBoundingClientRect();
     px = clamp((e.clientX - (r.left + r.width / 2)) / (innerWidth * 0.5), -1, 1);
-    py = clamp((e.clientY - (r.top + r.height / 2)) / (innerHeight * 0.5), -1, 1);
+    py = clamp((e.clientY - (r.top + (r.height + up) / 2)) / (innerHeight * 0.5), -1, 1);
     lastMove = performance.now();
   });
   document.addEventListener('pointerleave', () => { lastMove = -1e9; });
@@ -220,7 +241,7 @@ async function init() {
 
   // ---------- animación ----------
   let last = performance.now(), t = 0;
-  let yaw = 0, pitch = 0, scale = 1, nextBlink = 2 + Math.random() * 2, blinkAt = -1, frames = 0;
+  let yaw = 0, pitch = 0, scale = 1, nextBlink = 2 + Math.random() * 2, blinkAt = -1, frames = 0, lastTurn = 0;
   const FRICTION = 1.6;
 
   function frame() {
@@ -252,6 +273,12 @@ async function init() {
     scale += ((hover || dragging ? 1.05 : 1) - scale) * k;
     look.scale.setScalar(scale);
     spinner.rotation.y = spin;
+    if (hat) {
+      const w = dt > 0 ? (spin + yaw - lastTurn) / dt : 0;
+      lastTurn = spin + yaw;
+      hat.update(dt, t, w);
+      if (Math.abs(w) > 3) dispatchEvent(new CustomEvent('star-spin', { detail: w }));   // la nieve (winter.js) gira con ella
+    }
     spinner.updateWorldMatrix(true, false);
     const facing = Math.abs(front.set(0, 0, 1).transformDirection(spinner.matrixWorld).z);
     turn.value = THREE.MathUtils.smoothstep(1 - facing, 0.08, 0.6);
